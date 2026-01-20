@@ -97,8 +97,6 @@ async function fetchBlogPosts() {
         return;
     }
     
-    console.log('Starting to fetch blog posts...');
-    
     try {
         // Show loading state
         if (loadingElement) {
@@ -109,73 +107,55 @@ async function fetchBlogPosts() {
         let posts = [];
         
         // Method 1: Try to get posts by category ID (more reliable)
-        console.log('Method 1: Trying to fetch posts by category...');
         try {
-            // First get the category ID for "Articles"
             const categoriesResponse = await fetch('https://designu.io/wp-json/wp/v2/categories?search=Articles');
             if (categoriesResponse.ok) {
                 const categories = await categoriesResponse.json();
-                console.log('Available categories:', categories.map(c => ({ id: c.id, name: c.name, slug: c.slug })));
-                
                 const articlesCategory = categories.find(cat => 
                     cat.name === 'Articles' || cat.slug === 'articles'
                 );
                 
                 if (articlesCategory) {
-                    console.log(`Found Articles category with ID: ${articlesCategory.id}`);
                     const categoryPostsResponse = await fetch(`https://designu.io/wp-json/wp/v2/posts?categories=${articlesCategory.id}&per_page=100&_embed`);
                     if (categoryPostsResponse.ok) {
                         posts = await categoryPostsResponse.json();
-                        console.log(`Found ${posts.length} posts in Articles category`);
                     }
                 }
             }
         } catch (error) {
-            console.log('Method 1 failed:', error.message);
+            // Silently fail and try next method
         }
         
         // Method 2: Get all posts and filter by category name
         if (posts.length === 0) {
-            console.log('Method 2: Fetching all posts and filtering...');
             try {
                 const response = await fetch('https://designu.io/wp-json/wp/v2/posts?per_page=100&_embed');
                 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                const allPosts = await response.json();
-                console.log(`Fetched ${allPosts.length} total posts from API`);
-                
-                // Filter posts that contain "Articles" in their categories or content
-                posts = allPosts.filter(post => {
-                    // Check if post has categories
-                    if (post._embedded && post._embedded['wp:term']) {
-                        const categories = post._embedded['wp:term'][0] || [];
-                        const hasArticlesCategory = categories.some(cat => 
-                            cat.name === 'Articles' || 
-                            cat.slug === 'articles'
-                        );
-                        if (hasArticlesCategory) {
-                            console.log(`Found post with Articles category: ${post.title.rendered}`);
+                if (response.ok) {
+                    const allPosts = await response.json();
+                    
+                    // Filter posts that contain "Articles" in their categories
+                    posts = allPosts.filter(post => {
+                        if (post._embedded && post._embedded['wp:term']) {
+                            const categories = post._embedded['wp:term'][0] || [];
+                            return categories.some(cat => 
+                                cat.name === 'Articles' || cat.slug === 'articles'
+                            );
                         }
-                        return hasArticlesCategory;
-                    }
-                    // Fallback: check if post content or title suggests it's an article
-                    const content = (post.content?.rendered || '').toLowerCase();
-                    const title = (post.title?.rendered || '').toLowerCase();
-                    return content.includes('article') || title.includes('blog') || title.includes('post');
-                });
-                console.log(`Filtered to ${posts.length} posts`);
+                        // Fallback: check if post content or title suggests it's an article
+                        const content = (post.content?.rendered || '').toLowerCase();
+                        const title = (post.title?.rendered || '').toLowerCase();
+                        return content.includes('article') || title.includes('blog') || title.includes('post');
+                    });
+                }
             } catch (error) {
-                console.log('Method 2 failed:', error.message);
+                // Silently fail and try next method
             }
         }
         
         // Method 3: Try getting posts by specific IDs
         if (posts.length === 0) {
-            console.log('Method 3: Trying specific post IDs...');
-            const postIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]; // More WordPress post IDs
+            const postIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
             const postPromises = postIds.map(id => 
                 fetch(`https://designu.io/wp-json/wp/v2/posts/${id}?_embed`)
                     .then(res => res.ok ? res.json() : null)
@@ -184,12 +164,10 @@ async function fetchBlogPosts() {
             
             const postResults = await Promise.all(postPromises);
             posts = postResults.filter(post => post !== null);
-            console.log(`Found ${posts.length} posts by ID`);
         }
         
         // Method 4: Show static content as fallback
         if (posts.length === 0) {
-            console.log('Method 4: Using static fallback content');
             loadStaticBlogContent();
             return;
         }
@@ -387,79 +365,61 @@ async function fetchOpportunities() {
         let opportunities = [];
         
         // Method 1: Try to get posts by category ID for Opportunities
-        console.log('Method 1: Trying to fetch opportunities by category...');
         try {
-            // First get the category ID for "Opportunities"
             const categoriesResponse = await fetch('https://designu.io/wp-json/wp/v2/categories?search=Opportunities');
             if (categoriesResponse.ok) {
                 const categories = await categoriesResponse.json();
-                console.log('Available categories:', categories.map(c => ({ id: c.id, name: c.name, slug: c.slug })));
-                
                 const opportunitiesCategory = categories.find(cat => 
                     cat.name === 'Opportunities' || cat.slug === 'opportunities'
                 );
                 
                 if (opportunitiesCategory) {
-                    console.log(`Found Opportunities category with ID: ${opportunitiesCategory.id}`);
                     const categoryPostsResponse = await fetch(`https://designu.io/wp-json/wp/v2/posts?categories=${opportunitiesCategory.id}&per_page=100&_embed`);
                     if (categoryPostsResponse.ok) {
                         opportunities = await categoryPostsResponse.json();
-                        console.log(`Found ${opportunities.length} opportunities in Opportunities category`);
                     }
                 }
             }
         } catch (error) {
-            console.log('Method 1 failed:', error.message);
+            // Silently fail and try next method
         }
         
         // Method 2: Get all posts and filter by category name
         if (opportunities.length === 0) {
-            console.log('Method 2: Fetching all posts and filtering for opportunities...');
             try {
                 const response = await fetch('https://designu.io/wp-json/wp/v2/posts?per_page=100&_embed');
                 
-                if (!response.ok) {
-                    throw new Error(`HTTP error! status: ${response.status}`);
-                }
-                
-                const allPosts = await response.json();
-                console.log(`Fetched ${allPosts.length} total posts from API`);
-                
-                // Filter posts that contain "Opportunities" in their categories or content
-                opportunities = allPosts.filter(post => {
-                    // Check if post has categories
-                    if (post._embedded && post._embedded['wp:term']) {
-                        const categories = post._embedded['wp:term'][0] || [];
-                        const hasOpportunitiesCategory = categories.some(cat => 
-                            cat.name === 'Opportunities' || 
-                            cat.slug === 'opportunities'
-                        );
-                        if (hasOpportunitiesCategory) {
-                            console.log(`Found post with Opportunities category: ${post.title.rendered}`);
+                if (response.ok) {
+                    const allPosts = await response.json();
+                    
+                    // Filter posts that contain "Opportunities" in their categories or content
+                    opportunities = allPosts.filter(post => {
+                        if (post._embedded && post._embedded['wp:term']) {
+                            const categories = post._embedded['wp:term'][0] || [];
+                            return categories.some(cat => 
+                                cat.name === 'Opportunities' || cat.slug === 'opportunities'
+                            );
                         }
-                        return hasOpportunitiesCategory;
-                    }
-                    // Fallback: check if post content or title suggests it's an opportunity
-                    const content = (post.content?.rendered || '').toLowerCase();
-                    const title = (post.title?.rendered || '').toLowerCase();
-                    return content.includes('opportunity') || 
-                           content.includes('job') || 
-                           content.includes('position') ||
-                           content.includes('hiring') ||
-                           title.includes('job') ||
-                           title.includes('position') ||
-                           title.includes('hiring');
-                });
-                console.log(`Filtered to ${opportunities.length} opportunities`);
+                        // Fallback: check if post content or title suggests it's an opportunity
+                        const content = (post.content?.rendered || '').toLowerCase();
+                        const title = (post.title?.rendered || '').toLowerCase();
+                        return content.includes('opportunity') || 
+                               content.includes('job') || 
+                               content.includes('position') ||
+                               content.includes('hiring') ||
+                               title.includes('job') ||
+                               title.includes('position') ||
+                               title.includes('hiring');
+                    });
+                }
             } catch (error) {
-                console.log('Method 2 failed:', error.message);
+                // Silently fail and try next method
             }
         }
         
         // Method 3: Try getting posts by specific IDs
         if (opportunities.length === 0) {
-            console.log('Method 3: Trying specific post IDs for opportunities...');
-            const postIds = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]; // More IDs for opportunities
+            const postIds = [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
             const postPromises = postIds.map(id => 
                 fetch(`https://designu.io/wp-json/wp/v2/posts/${id}?_embed`)
                     .then(res => res.ok ? res.json() : null)
@@ -468,12 +428,10 @@ async function fetchOpportunities() {
             
             const postResults = await Promise.all(postPromises);
             opportunities = postResults.filter(post => post !== null);
-            console.log(`Found ${opportunities.length} opportunities by ID`);
         }
         
         // Method 4: Show static content as fallback
         if (opportunities.length === 0) {
-            console.log('Method 4: Using static fallback content');
             loadStaticOpportunitiesContent();
             return;
         }
@@ -696,104 +654,43 @@ function loadStaticOpportunitiesContent() {
     }
 }
 
-// Debug function to test API endpoints
+// Debug function to test API endpoints (for development only)
+// Uncomment and call debugAPI() to test API connectivity
+/*
 async function debugAPI() {
-    console.log('Testing DesignU API endpoints...');
-    
     try {
-        // Test 1: Check if API is accessible
-        console.log('1. Testing: API accessibility');
         const testResponse = await fetch('https://designu.io/wp-json/');
-        if (testResponse.ok) {
-            console.log('✅ API is accessible');
-        } else {
-            console.log('❌ API not accessible:', testResponse.status);
+        if (!testResponse.ok) {
+            console.error('API not accessible:', testResponse.status);
+            return;
         }
         
-        // Test 2: Get all posts
-        console.log('2. Testing: Get all posts');
         const allPostsResponse = await fetch('https://designu.io/wp-json/wp/v2/posts?per_page=5');
         if (allPostsResponse.ok) {
             const allPosts = await allPostsResponse.json();
-            console.log('✅ All posts:', allPosts.map(p => ({ id: p.id, title: p.title.rendered })));
-        } else {
-            console.log('❌ Failed to get posts:', allPostsResponse.status);
+            console.log('Posts available:', allPosts.length);
         }
         
-        // Test 3: Get categories
-        console.log('3. Testing: Get categories');
         const categoriesResponse = await fetch('https://designu.io/wp-json/wp/v2/categories');
         if (categoriesResponse.ok) {
             const categories = await categoriesResponse.json();
-            console.log('✅ Categories:', categories.map(c => ({ id: c.id, name: c.name, slug: c.slug })));
-            
-            // Look for Articles category
-            const articlesCategory = categories.find(cat => 
-                cat.name === 'Articles' || cat.slug === 'articles'
-            );
-            if (articlesCategory) {
-                console.log('✅ Found Articles category:', articlesCategory);
-            } else {
-                console.log('❌ Articles category not found');
-            }
-        } else {
-            console.log('❌ Failed to get categories:', categoriesResponse.status);
+            console.log('Categories available:', categories.length);
         }
-        
-        // Test 4: Get posts with embedded data
-        console.log('4. Testing: Get posts with embedded data');
-        const embeddedResponse = await fetch('https://designu.io/wp-json/wp/v2/posts?per_page=3&_embed');
-        if (embeddedResponse.ok) {
-            const embeddedPosts = await embeddedResponse.json();
-            console.log('✅ Embedded posts:', embeddedPosts.map(p => ({
-                id: p.id,
-                title: p.title.rendered,
-                categories: p._embedded?.['wp:term']?.[0]?.map(c => c.name) || []
-            })));
-        } else {
-            console.log('❌ Failed to get embedded posts:', embeddedResponse.status);
-        }
-        
-        // Test 5: Try specific post IDs
-        console.log('5. Testing: Specific post IDs');
-        for (let i = 1; i <= 5; i++) {
-            try {
-                const postResponse = await fetch(`https://designu.io/wp-json/wp/v2/posts/${i}`);
-                if (postResponse.ok) {
-                    const post = await postResponse.json();
-                    console.log(`✅ Post ${i}:`, post.title.rendered);
-                } else {
-                    console.log(`❌ Post ${i}: Not found (${postResponse.status})`);
-                }
-            } catch (error) {
-                console.log(`❌ Post ${i}: Error -`, error.message);
-            }
-        }
-        
     } catch (error) {
-        console.error('❌ Debug API error:', error);
+        console.error('API debug error:', error);
     }
 }
-
-// Call debug function when page loads (remove this in production)
-// debugAPI();
+*/
 
 // Initialize content based on current page
 document.addEventListener('DOMContentLoaded', function() {
     const currentPage = window.location.pathname;
     
     if (currentPage.includes('blog.html')) {
-        console.log('Loading blog page...');
         fetchBlogPosts();
-        // Run debug function to diagnose API issues
-        debugAPI();
     } else if (currentPage.includes('opportunities.html')) {
-        console.log('Loading opportunities page...');
         fetchOpportunities();
     }
-    
-    // Uncomment the line below to debug API issues
-    // debugAPI();
 });
 
 // Slideshow functionality for hero section
@@ -845,13 +742,225 @@ const handleNewsletterSubmit = () => {
             const email = form.querySelector('input[type="email"]').value;
             
             // Here you would typically send this data to your backend
-            console.log('Newsletter signup:', { firstName, lastName, email });
+            // TODO: Implement newsletter subscription API call
             
             // Show success message
             alert('Thank you for subscribing to our newsletter!');
             form.reset();
         });
     }
+};
+
+// Show Success Modal
+const showSuccessModal = () => {
+    const modal = document.getElementById('successModal');
+    if (modal) {
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    }
+};
+
+// Hide Success Modal
+const hideSuccessModal = () => {
+    const modal = document.getElementById('successModal');
+    if (modal) {
+        modal.classList.remove('show');
+        document.body.style.overflow = ''; // Restore scrolling
+    }
+};
+
+// Show Error Modal
+const showErrorModal = (message = 'There was an error submitting your registration. Please try again or contact us directly.') => {
+    const modal = document.getElementById('errorModal');
+    const errorMessage = document.getElementById('errorMessage');
+    if (modal) {
+        if (errorMessage) {
+            errorMessage.textContent = message;
+        }
+        modal.classList.add('show');
+        document.body.style.overflow = 'hidden'; // Prevent background scrolling
+    }
+};
+
+// Hide Error Modal
+const hideErrorModal = () => {
+    const modal = document.getElementById('errorModal');
+    if (modal) {
+        modal.classList.remove('show');
+        document.body.style.overflow = ''; // Restore scrolling
+    }
+};
+
+// Google Sheets Integration - UPDATE THIS URL
+// Get this URL from your Google Apps Script deployment (see GOOGLE_SHEETS_SETUP.md)
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzQmseuS_g_HotHi_UgxjEOZhDUfirRNwV8sPd-HLK41QE3bWkd8_5KCUZ0SaMalKVl/exec';
+
+// Handle Tech School Form Submission
+const handleTechSchoolForm = () => {
+    const form = document.getElementById('techSchoolForm');
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Disable submit button to prevent double submission
+            const submitButton = form.querySelector('.form-submit-btn');
+            const originalButtonText = submitButton.innerHTML;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+            
+            // Get form values
+            const fullName = form.querySelector('#fullName').value.trim();
+            const email = form.querySelector('#email').value.trim();
+            const phone = form.querySelector('#phone').value.trim();
+            const areaOfInterest = form.querySelector('#areaOfInterest').value;
+            
+            // Basic validation
+            if (!fullName || !email || !phone || !areaOfInterest) {
+                alert('Please fill in all required fields.');
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                alert('Please enter a valid email address.');
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+                return;
+            }
+            
+            // Phone validation (basic)
+            const phoneRegex = /^[\d\s\-\+\(\)]+$/;
+            if (!phoneRegex.test(phone) || phone.length < 10) {
+                alert('Please enter a valid phone number.');
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+                return;
+            }
+            
+            // Prepare form data
+            const formData = {
+                fullName: fullName,
+                email: email,
+                phone: phone,
+                areaOfInterest: areaOfInterest
+            };
+            
+            // Check if Google Script URL is configured
+            if (GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_SCRIPT_URL_HERE') {
+                console.warn('Google Script URL not configured. Please update GOOGLE_SCRIPT_URL in js/main.js');
+                // Show success modal anyway (for testing without Google Sheets)
+                showSuccessModal();
+                form.reset();
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+                return;
+            }
+            
+            // Send data to Google Sheets via Apps Script
+            try {
+                // Use URL-encoded form data (works better with Google Apps Script)
+                const formDataToSend = new URLSearchParams();
+                formDataToSend.append('fullName', formData.fullName);
+                formDataToSend.append('email', formData.email);
+                formDataToSend.append('phone', formData.phone);
+                formDataToSend.append('areaOfInterest', formData.areaOfInterest);
+                
+                // Try to send via fetch first (with JSON for Apps Script to parse)
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Required for Google Apps Script CORS
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                // With no-cors mode, we can't read the response
+                // But we can check the Apps Script execution log
+                console.log('Form data sent to Google Sheets:', formData);
+                
+                // Wait a moment for the request to complete
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                // Show success modal
+                // Note: Due to CORS, we can't verify the response
+                // Check your Google Sheet and Apps Script execution log to confirm
+                showSuccessModal();
+                form.reset();
+                
+            } catch (error) {
+                console.error('Error submitting form:', error);
+                // Show error modal with specific error message
+                let errorMessage = 'There was an error submitting your registration. Please try again or contact us directly.';
+                
+                // Provide more specific error messages based on error type
+                if (error.message) {
+                    if (error.message.includes('Failed to fetch') || error.message.includes('NetworkError')) {
+                        errorMessage = 'Network error: Please check your internet connection and try again.';
+                    } else if (error.message.includes('CORS')) {
+                        errorMessage = 'Connection error: Please verify the Google Sheets integration is set up correctly.';
+                    } else {
+                        errorMessage = `Error: ${error.message}`;
+                    }
+                } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
+                    errorMessage = 'Connection failed: Unable to reach the server. Please check your internet connection.';
+                }
+                
+                showErrorModal(errorMessage);
+            } finally {
+                // Re-enable submit button
+                submitButton.disabled = false;
+                submitButton.innerHTML = originalButtonText;
+            }
+        });
+    }
+    
+    // Close success modal handlers
+    const closeSuccessButton = document.getElementById('closeSuccessModal');
+    const successModal = document.getElementById('successModal');
+    
+    if (closeSuccessButton) {
+        closeSuccessButton.addEventListener('click', hideSuccessModal);
+    }
+    
+    if (successModal) {
+        // Close on overlay click
+        const successOverlay = successModal.querySelector('.success-modal-overlay');
+        if (successOverlay) {
+            successOverlay.addEventListener('click', hideSuccessModal);
+        }
+    }
+    
+    // Close error modal handlers
+    const closeErrorButton = document.getElementById('closeErrorModal');
+    const errorModal = document.getElementById('errorModal');
+    
+    if (closeErrorButton) {
+        closeErrorButton.addEventListener('click', hideErrorModal);
+    }
+    
+    if (errorModal) {
+        // Close on overlay click
+        const errorOverlay = errorModal.querySelector('.error-modal-overlay');
+        if (errorOverlay) {
+            errorOverlay.addEventListener('click', hideErrorModal);
+        }
+    }
+    
+    // Close modals on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (successModal && successModal.classList.contains('show')) {
+                hideSuccessModal();
+            }
+            if (errorModal && errorModal.classList.contains('show')) {
+                hideErrorModal();
+            }
+        }
+    });
 };
 
 // Partner logo hover effect
@@ -940,6 +1049,21 @@ const initCounters = () => {
 const createMobileMenu = () => {
     const mobileMenuButton = document.querySelector('.mobile-menu-button');
     const navLinks = document.querySelector('.nav-links');
+    const navOverlay = document.querySelector('.nav-overlay');
+    
+    const closeMenu = () => {
+        if (navLinks) navLinks.classList.remove('show');
+        if (mobileMenuButton) mobileMenuButton.classList.remove('active');
+        if (navOverlay) navOverlay.classList.remove('show');
+        document.body.style.overflow = '';
+    };
+    
+    const openMenu = () => {
+        if (navLinks) navLinks.classList.add('show');
+        if (mobileMenuButton) mobileMenuButton.classList.add('active');
+        if (navOverlay) navOverlay.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    };
     
     if (mobileMenuButton && navLinks) {
         // Use touchstart for better iOS compatibility
@@ -948,16 +1072,21 @@ const createMobileMenu = () => {
         mobileMenuButton.addEventListener(eventType, function(e) {
             e.preventDefault();
             e.stopPropagation();
-            navLinks.classList.toggle('show');
-            this.classList.toggle('active');
             
-            // Prevent body scroll when menu is open
             if (navLinks.classList.contains('show')) {
-                document.body.style.overflow = 'hidden';
+                closeMenu();
             } else {
-                document.body.style.overflow = '';
+                openMenu();
             }
         });
+        
+        // Close menu when clicking overlay
+        if (navOverlay) {
+            navOverlay.addEventListener(eventType, function(e) {
+                e.preventDefault();
+                closeMenu();
+            });
+        }
     }
 
     // Dropdown toggle for mobile
@@ -974,41 +1103,29 @@ const createMobileMenu = () => {
         });
     }
 
-    // Close mobile menu when clicking outside
+    // Close mobile menu when clicking outside (but not on overlay or menu)
     document.addEventListener('click', function(event) {
-        if (!event.target.closest('.nav-container')) {
-            navLinks.classList.remove('show');
-            if (mobileMenuButton) {
-                mobileMenuButton.classList.remove('active');
-            }
-            // Also close dropdown
+        if (!event.target.closest('.nav-container') && 
+            !event.target.closest('.nav-links') &&
+            !event.target.closest('.nav-overlay')) {
+            closeMenu();
             if (dropdown) dropdown.classList.remove('active');
-            // Restore body scroll
-            document.body.style.overflow = '';
         }
     });
     
     // Close mobile menu on escape key
     document.addEventListener('keydown', function(event) {
         if (event.key === 'Escape') {
-            navLinks.classList.remove('show');
-            if (mobileMenuButton) {
-                mobileMenuButton.classList.remove('active');
-            }
+            closeMenu();
             if (dropdown) dropdown.classList.remove('active');
-            document.body.style.overflow = '';
         }
     });
     
     // Handle orientation change
     window.addEventListener('orientationchange', function() {
         setTimeout(() => {
-            navLinks.classList.remove('show');
-            if (mobileMenuButton) {
-                mobileMenuButton.classList.remove('active');
-            }
+            closeMenu();
             if (dropdown) dropdown.classList.remove('active');
-            document.body.style.overflow = '';
         }, 100);
     });
 };
@@ -1017,6 +1134,7 @@ const createMobileMenu = () => {
 const init = () => {
     createMobileMenu();
     handleNewsletterSubmit();
+    handleTechSchoolForm();
     setupPartnerLogos();
     setupVideoPlayers();
     initCounters(); // Add counter initialization

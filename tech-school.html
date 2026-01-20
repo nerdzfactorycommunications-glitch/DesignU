@@ -49,11 +49,46 @@
                 </div>
                 <a href="designu.html" class="btn-primary">Online Academy</a>
             </div>
-            <button class="mobile-menu-button">
-                <i class="fas fa-bars"></i>
+            <button class="mobile-menu-button" aria-label="Toggle menu">
+                <span></span>
+                <span></span>
+                <span></span>
             </button>
         </nav>
     </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div class="nav-overlay"></div>
+
+    <!-- Success Modal Popup -->
+    <div class="success-modal" id="successModal">
+        <div class="success-modal-overlay"></div>
+        <div class="success-modal-content">
+            <div class="success-modal-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h3>Registration Successful!</h3>
+            <p>Thank you for registering for Tech School. We have received your information and will contact you shortly.</p>
+            <button class="btn-primary success-modal-close" id="closeSuccessModal">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
+
+    <!-- Error Modal Popup -->
+    <div class="error-modal" id="errorModal">
+        <div class="error-modal-overlay"></div>
+        <div class="error-modal-content">
+            <div class="error-modal-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3>Submission Failed</h3>
+            <p id="errorMessage">There was an error submitting your registration. Please try again or contact us directly.</p>
+            <button class="btn-primary error-modal-close" id="closeErrorModal">
+                <i class="fas fa-times"></i> Close
+            </button>
+        </div>
+    </div>
 
     <main>
         <section class="tech-hero-section">
@@ -147,6 +182,47 @@
                     <i class="fas fa-lightbulb"></i>
                     <p>Anyone eager to learn the art of digital marketing and content creation.</p>
                 </div>
+            </div>
+        </section>
+
+        <section class="tech-school-form-section" id="register">
+            <div class="container">
+                <h2>Register for Tech School</h2>
+                <div class="divider"></div>
+                <p class="form-description">Fill out the form below to register for our Tech School program. We'll get back to you shortly.</p>
+                <form class="tech-school-form" id="techSchoolForm">
+                    <div class="form-group">
+                        <label for="fullName">Full Name <span class="required">*</span></label>
+                        <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="required">*</span></label>
+                        <input type="email" id="email" name="email" placeholder="Enter your email address" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="phone">Phone Number <span class="required">*</span></label>
+                        <input type="tel" id="phone" name="phone" placeholder="Enter your phone number" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="areaOfInterest">Area of Interest <span class="required">*</span></label>
+                        <select id="areaOfInterest" name="areaOfInterest" required>
+                            <option value="">Select an area of interest</option>
+                            <option value="social-media-management">Social Media Management</option>
+                            <option value="digital-marketing">Digital Marketing</option>
+                            <option value="content-writing">Content Writing</option>
+                            <option value="video-editing">Video Editing</option>
+                            <option value="advertising">Advertising</option>
+                            <option value="all-areas">All Areas</option>
+                        </select>
+                    </div>
+                    
+                    <button type="submit" class="btn-primary form-submit-btn">
+                        <i class="fas fa-paper-plane"></i> Submit Registration
+                    </button>
+                </form>
             </div>
         </section>
 
